@@ -37,3 +37,7 @@ strong{margin-left:auto;text-align:right;overflow-wrap:anywhere}
 @media(max-height:720px){body{padding-block:8px}main{padding-block:20px 12px}.wheel{margin-block:18px 9px;width:min(100%,38svh)}h1{margin-block:7px}.count{margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .music{background:transparent;color:#fff8e9;min-height:44px;font-size:15px;margin-top:5px}
+.welcome{padding-block:38px}
+.welcome h1{margin:0 0 28px}
+.seal{display:grid;place-items:center;margin:32px auto 24px;width:116px;aspect-ratio:1;border-radius:50%;background:conic-gradient(from -25.71deg,#ba3548 14.286%,#ff9955 0 28.57%,#ffdc70 0 42.86%,#197653 0 57.14%,#2965b0 0 71.43%,#7544ac 0 85.71%,#ff9ac5 0);box-shadow:0 0 0 3px #fff8e9,0 0 0 6px #d8aa50,0 8px 16px #713f1730;color:#fff8e9;font-size:54px}
+.arrival{animation:appear .42s ease-out}

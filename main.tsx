@@ -131,4 +131,4 @@ function App(){
  {demo&&<footer>Single-phone demo · <button onClick={()=>confirm('Clear all demo turns?')&&reset()}>Reset</button></footer>}
  </main>
 }
-createRoot(document.getElementById('root')!).render(<><App/><Music/></>)
+createRoot(document.getElementById('root')!).render(<Music><App/></Music>)
