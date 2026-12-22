@@ -1,28 +1,31 @@
-export const spinMs = 26400
+export const spinMs = 35550
+const reverseAt = 19650
 
-// Original 8.1s slowdown, then two 2.4s fake finishes and 6.75s bursts.
-const bursts = [
-  {from: 0, to: 8100, distance: .365},
-  {from: 10500, to: 17250, distance: .3085},
-  {from: 19650, to: spinMs, distance: .3085},
-]
-
-function progress(t:number) {
-  const ms = t * spinMs
-  const last = bursts[bursts.length-1]
-  const tail = Math.max(0, (ms-last.from)/(last.to-last.from))
-  let position = .018*(t + (1-t)*tail*tail)
-  for (const {from,to,distance} of bursts) {
-    if (ms <= from) break
-    const u = Math.min(1, (ms-from)/(to-from))
-    position += distance * (1-(1-u)**3*(1+(from===0 ? 0 : 3*u)))
+// Measure travel in slices so the first two bursts keep the same speed
+// regardless of the final color. Ease the drift to zero at each reversal.
+function progress(ms:number, slices:number) {
+  const burst = (from:number) => {
+    const u = Math.max(0,Math.min(1,(ms-from)/6750))
+    return 1-(1-u)**3*(1+3*u)
   }
-  return position
+  if (ms <= reverseAt) {
+    const first = Math.min(1,ms/8100)
+    const coast = Math.max(0,(ms-17250)/2400)
+    const drift = 2*(ms-1200*coast**2)/(reverseAt-1200)
+    return (58*(1-(1-first)**3) + 49*burst(10500) + drift)/slices
+  }
+  const u = (ms-reverseAt)/(spinMs-reverseAt)
+  const drift = u*u*(3-2*u)
+  return (109 - 49*burst(reverseAt) - drift - (59-slices)*burst(28800))/slices
 }
 
 const samples = spinMs/25
-const positions = Array.from({length:samples+1}, (_,i)=>progress(i/samples))
-export const easing = 'linear('+positions.join(',')+')'
+export function motion(slices:number) {
+  const positions = Array.from({length:samples+1}, (_,i)=>progress(i*25,slices))
+  document.documentElement.style.setProperty('--spin',spinMs+'ms linear('+positions.join(',')+')')
+  return positions
+}
+
 let audio: AudioContext | undefined
 let output: GainNode | undefined
 export let enabled = localStorage.getItem('wheel-effects') !== 'off'
@@ -66,17 +69,20 @@ export function press() {
   } catch { /* Keep the game playable without Web Audio. */ }
 }
 
-export function ratchet(slices:number) {
+export function ratchet(slices:number, positions:number[]) {
   if (!enabled || !audio) return
-  let j=1
-  for (let i=0; i<slices; i++) {
-    const boundary=(i+.5)/slices
-    while (positions[j]<boundary) j++
-    const fraction=(boundary-positions[j-1])/(positions[j]-positions[j-1])
-    const delay=(j-1+fraction)/(positions.length-1)*spinMs/1000
-    const pitch=1.08-.22*i/slices
-    note(920*pitch,440,.049,.093,delay,'triangle')
-    note(1770*pitch,1080,.027,.029,delay)
+  // Count slice boundaries in both directions, including repeat crossings.
+  for (let j=1; j<positions.length; j++) {
+    const from=positions[j-1]*slices, to=positions[j]*slices
+    const direction=Math.sign(to-from)
+    for (let i=Math.round(from); i!==Math.round(to); i+=direction) {
+      const boundary=i+direction*.5
+      const fraction=(boundary-from)/(to-from)
+      const delay=(j-1+fraction)/samples*spinMs/1000
+      const pitch=1.08-.22*delay/(spinMs/1000)
+      note(920*pitch,440,.049,.093,delay,'triangle')
+      note(1770*pitch,1080,.027,.029,delay)
+    }
   }
 }
 

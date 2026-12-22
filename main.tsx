@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Music} from './Music'
-import {chime, easing, ratchet, spinMs} from './sounds'
+import {chime, motion, ratchet, spinMs} from './sounds'
 import {RotateCw,Check,Share2,UsersRound,ChevronDown} from 'lucide-react'
 import confetti from 'canvas-confetti'
 import {colors,paint,connect,request,demo,reset,type Board} from './party'
@@ -85,11 +85,13 @@ function App(){
    const data=await request(action,action==='spin'?null:b.turn,name.trim()&&action==='claim'?name.trim():undefined)
    if(action==='spin'&&data.color){
     const target=-colors.indexOf(data.color)*step
-    const distance=22*360+((target-angle)%360+360)%360
+    const distance=1*360+((target-angle)%360+360)%360
+    const slices=Math.round(distance/step)
+    const positions=motion(slices)
     rotate(angle+distance)
     if(!reduced()){
      const before=performance.now()
-     ratchet(Math.round(distance/step))
+     ratchet(slices,positions)
      await new Promise(r=>setTimeout(r,spinMs+50))
      data.now+=performance.now()-before
     }
@@ -140,5 +142,5 @@ function App(){
  {demo&&<footer>Single-phone demo · <button onClick={()=>confirm('Clear all demo turns?')&&reset()}>Reset</button></footer>}
  </main>
 }
-document.documentElement.style.setProperty('--spin',spinMs+'ms '+easing)
+
 createRoot(document.getElementById('root')!).render(<Music><App/></Music>)
