@@ -1,23 +1,19 @@
 export const spinMs = 26400
 
-// Original 8.1s slowdown, then two 2.4s fake finishes and 6.75s bursts.
-const bursts = [
-  {from: 0, to: 8100, distance: .365},
-  {from: 10500, to: 17250, distance: .3085},
-  {from: 19650, to: spinMs, distance: .3085},
-]
-
+// Overshoot the destination clockwise, then unwind to exactly one
+// net journey. The last burst starts and ends at zero velocity.
+const reverseAt = 19650
 function progress(t:number) {
   const ms = t * spinMs
-  const last = bursts[bursts.length-1]
-  const tail = Math.max(0, (ms-last.from)/(last.to-last.from))
-  let position = .018*(t + (1-t)*tail*tail)
-  for (const {from,to,distance} of bursts) {
-    if (ms <= from) break
-    const u = Math.min(1, (ms-from)/(to-from))
-    position += distance * (1-(1-u)**3*(1+(from===0 ? 0 : 3*u)))
+  if (ms >= reverseAt) {
+    const u = (ms-reverseAt)/(spinMs-reverseAt)
+    return 1 + .83*(1-u)**3*(1+3*u)
   }
-  return position
+  const first = Math.min(1,ms/8100)
+  const second = Math.max(0,Math.min(1,(ms-10500)/6750))
+  const coast = Math.max(0,(ms-17250)/2400)
+  const drift = .036*(ms-1200*coast**2)/(reverseAt-1200)
+  return .973*(1-(1-first)**3) + .821*(1-(1-second)**3*(1+3*second)) + drift
 }
 
 const samples = spinMs/25
@@ -68,15 +64,18 @@ export function press() {
 
 export function ratchet(slices:number) {
   if (!enabled || !audio) return
-  let j=1
-  for (let i=0; i<slices; i++) {
-    const boundary=(i+.5)/slices
-    while (positions[j]<boundary) j++
-    const fraction=(boundary-positions[j-1])/(positions[j]-positions[j-1])
-    const delay=(j-1+fraction)/(positions.length-1)*spinMs/1000
-    const pitch=1.08-.22*i/slices
-    note(920*pitch,440,.049,.093,delay,'triangle')
-    note(1770*pitch,1080,.027,.029,delay)
+  // Count slice boundaries in both directions, including repeat crossings.
+  for (let j=1; j<positions.length; j++) {
+    const from=positions[j-1]*slices, to=positions[j]*slices
+    const direction=Math.sign(to-from)
+    for (let i=Math.round(from); i!==Math.round(to); i+=direction) {
+      const boundary=i+direction*.5
+      const fraction=(boundary-from)/(to-from)
+      const delay=(j-1+fraction)/samples*spinMs/1000
+      const pitch=1.08-.22*delay/(spinMs/1000)
+      note(920*pitch,440,.049,.093,delay,'triangle')
+      note(1770*pitch,1080,.027,.029,delay)
+    }
   }
 }
 
