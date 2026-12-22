@@ -1,18 +1,17 @@
-export const spinMs = 22000
+export const spinMs = 26400
 
-// Three increasingly long almost-stops before the last burst.
+// Original 8.1s slowdown, then two 2.4s fake finishes and 6.75s bursts.
 const bursts = [
-  {from: 0, to: 4500, distance: .30},
-  {from: 6000, to: 9500, distance: .21},
-  {from: 11500, to: 14500, distance: .18},
-  {from: 17000, to: spinMs, distance: .29},
+  {from: 0, to: 8100, distance: .365},
+  {from: 10500, to: 17250, distance: .3085},
+  {from: 19650, to: spinMs, distance: .3085},
 ]
 
 function progress(t:number) {
   const ms = t * spinMs
-  // Reserve 2% of the distance for a slow creep that fades at the landing.
-  const tail = Math.max(0, (ms-17000)/5000)
-  let position = .02*(t + (1-t)*tail*tail)
+  const last = bursts[bursts.length-1]
+  const tail = Math.max(0, (ms-last.from)/(last.to-last.from))
+  let position = .018*(t + (1-t)*tail*tail)
   for (const {from,to,distance} of bursts) {
     if (ms <= from) break
     const u = Math.min(1, (ms-from)/(to-from))
