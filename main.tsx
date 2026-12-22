@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Music} from './Music'
+import {chime, easing, ratchet, spinMs} from './sounds'
 import {RotateCw,Check,Share2,UsersRound,ChevronDown} from 'lucide-react'
 import confetti from 'canvas-confetti'
 import {colors,paint,connect,request,demo,reset,type Board} from './party'
@@ -84,10 +85,18 @@ function App(){
    const data=await request(action,action==='spin'?null:b.turn,name.trim()&&action==='claim'?name.trim():undefined)
    if(action==='spin'&&data.color){
     const target=-colors.indexOf(data.color)*step
-    rotate(prev=>prev+1080+((target-prev)%360+360)%360)
-    if(!reduced()){await new Promise(r=>setTimeout(r,3250));data.now+=3250}
+    const distance=7*360+((target-angle)%360+360)%360
+    rotate(angle+distance)
+    if(!reduced()){
+     const before=performance.now()
+     ratchet(Math.round(distance/step))
+     await new Promise(r=>setTimeout(r,spinMs+50))
+     data.now+=performance.now()-before
+    }
+    chime()
    }
    if(action==='claim'&&data.slots.find(s=>s.color===data.color)?.name){
+    chime(true)
     if(!reduced())void confetti({particleCount:65,colors:paint,spread:82,origin:{y:.6}})
    }
    if(action==='handoff'){type('');show(false)}
@@ -131,4 +140,5 @@ function App(){
  {demo&&<footer>Single-phone demo · <button onClick={()=>confirm('Clear all demo turns?')&&reset()}>Reset</button></footer>}
  </main>
 }
+document.documentElement.style.setProperty('--spin',spinMs+'ms '+easing)
 createRoot(document.getElementById('root')!).render(<Music><App/></Music>)

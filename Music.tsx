@@ -1,5 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
 import {Volume2, VolumeX} from 'lucide-react'
+import {enabled, press, toggleSound} from './sounds'
+import {AudioLines} from 'lucide-react'
 
 // Capture the fragment before the invite flow removes it from the address bar.
 const params = new URLSearchParams(location.hash.slice(1))
@@ -20,6 +22,7 @@ async function loadTrack(hex: string, signal: AbortSignal) {
 
 export function Music({children}: {children: React.ReactNode}) {
   const [entered, enter] = useState(false)
+  const [effects, setEffects] = useState(enabled)
   const [slow, allowSkip] = useState(false)
   const started = useRef(false)
   const player = useRef<HTMLAudioElement>(null)
@@ -58,7 +61,13 @@ export function Music({children}: {children: React.ReactNode}) {
       if (url) URL.revokeObjectURL(url)
     }
   }, [secret, retry])
-  return <>
+  return <div onClickCapture={event => {
+    const target = (event.target as Element).closest('button:enabled,summary')
+    if (!target || target.classList.contains('effects')) return
+    press()
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      target.animate?.([{transform:'scale(.96)'},{transform:'scale(1.012)'},{transform:'scale(1)'}], {duration:220,easing:'ease-out'})
+  }}>
     {secret && <audio ref={player} preload="auto"/>}
     {!entered && <main className="welcome">
       <header>✦  Rainbow Exchange Gift  ✦</header>
@@ -71,6 +80,7 @@ export function Music({children}: {children: React.ReactNode}) {
       }}>Start</button>
     </main>}
     <div hidden={!entered} className={entered?'arrival':''}>{children}</div>
+    <div className="controls">
     {entered && secret &&
     <button className="music" disabled={state==='loading'} onClick={() => {
       const audio = player.current!
@@ -81,5 +91,9 @@ export function Music({children}: {children: React.ReactNode}) {
       {state==='playing' ? <Volume2/> : <VolumeX/>}
       {{loading:'Loading music…', playing:'Pause music', paused:'Play music', error:'Retry music'}[state]}
     </button>}
-  </>
+    <button className="music effects" aria-pressed={effects} onClick={()=>setEffects(toggleSound())}>
+      <AudioLines/>Effects {effects?'on':'off'}
+    </button>
+    </div>
+  </div>
 }
