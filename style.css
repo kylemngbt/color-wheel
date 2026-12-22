@@ -1,12 +1,12 @@
 *{box-sizing:border-box}
-:root{font:16px 'DM Sans Variable',sans-serif;color:#103f36;background:#103f36}
+:root{font:16px 'Nunito Variable',sans-serif;color:#103f36;background:#103f36}
 body{min-height:100svh;display:grid;place-items:center;padding:24px 12px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at top,#226658,transparent 75%),#0b362f}
 body:before{content:'';position:fixed;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='185' height='232'%3E%3Cpath fill='%23ffe596' opacity='.52' d='M30 39q1 9 7 10-6 1-7 10-1-9-7-10 6-1 7-10M137 158l2 5 4 1-4 1-2 5-2-5-4-1 4-1'/%3E%3Cg fill='%23ffe596' opacity='.6'%3E%3Ccircle cx='90' cy='115' r='1.6'/%3E%3Ccircle cx='156' cy='27' r='1'/%3E%3Ccircle cx='38' cy='209' r='2'/%3E%3C/g%3E%3C/svg%3E")}
 #root{width:min(100%,440px);position:relative}
 main{background:#fff8e9;text-align:center;border-radius:36px;padding:30px clamp(17px,6vw,36px) 24px;box-shadow:0 18px 64px #001b1877;outline:1px solid #dcbf81;outline-offset:-8px}
-header{font:italic 600 19px Georgia,serif;color:#94611c}
-h1{font:600 clamp(32px,9vw,43px)/1.07 'Fraunces Variable',Georgia,serif;letter-spacing:-.045em;margin:11px 0;overflow-wrap:anywhere}
-p{margin:0;color:#51685e}
+header{font:800 16px "Nunito Variable",sans-serif;color:#94611c}
+h1{font:700 clamp(40px,12vw,54px)/1.04 'Caveat Variable',Georgia,serif;letter-spacing:-.02em;margin:11px 0;overflow-wrap:anywhere}
+p{margin:0;color:#435e53;font-weight:600}
 .wheel{position:relative;width:min(100%,43svh,352px);margin:26px auto 17px;filter:drop-shadow(0 6px 4px #713f172f)}
 .wheel svg{display:block;overflow:visible}
 .disc{transition:transform 3.2s cubic-bezier(.17,.62,.11,1)}

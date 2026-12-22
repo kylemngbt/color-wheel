@@ -3,8 +3,8 @@ import {createRoot} from 'react-dom/client'
 import {RotateCw,Check,Share2,UsersRound,ChevronDown} from 'lucide-react'
 import confetti from 'canvas-confetti'
 import {colors,paint,connect,request,demo,reset,type Board} from './party'
-import '@fontsource-variable/fraunces/index.css'
-import '@fontsource-variable/dm-sans/index.css'
+import '@fontsource-variable/caveat/index.css'
+import '@fontsource-variable/nunito/index.css'
 import './style.css'
 
 const step=360/7
@@ -121,7 +121,7 @@ function App(){
  <button disabled={!name.trim()||busy||!left||!!error}>{busy?'Saving…':'Lock in '+mine.color}</button></form>}
  </section>:<>
  <h1>Find your color</h1>
- <p>{mine?'Your color is '+mine.color:name?'Your hold expired. Spin again.':'Seven friends, seven colors.'}</p>
+ <p>{mine?'Your color is '+mine.color:name?'Your hold expired. Spin again.':'Spin the wheel, bonak!'}</p>
  {wheel}
  <div className="count">{count} of 7 claimed</div>
  {mine?<button onClick={()=>show(false)}>Back to your color</button>:<button disabled={disabled} onClick={()=>act('spin')}><RotateCw/>{busy?'Spinning…':free?'Spin the wheel':'Waiting for a friend'}</button>}
