@@ -9,7 +9,7 @@ h1{font:700 clamp(40px,12vw,54px)/1.04 'Caveat Variable',Georgia,serif;letter-sp
 p{margin:0;color:#435e53;font-weight:600}
 .wheel{position:relative;width:min(100%,43svh,352px);margin:26px auto 17px;filter:drop-shadow(0 6px 4px #713f172f)}
 .wheel svg{display:block;overflow:visible}
-.disc{transition:transform 3.2s cubic-bezier(.17,.62,.11,1)}
+.disc{transition:transform var(--spin)}
 button,summary{font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
 button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:18px;background:#103f36;color:#fff8e9;font-size:18px;transition:scale .15s}
 button:active:not(:disabled){scale:.97}
@@ -41,3 +41,6 @@ strong{margin-left:auto;text-align:right;overflow-wrap:anywhere}
 .welcome h1{margin:0 0 28px}
 .seal{display:grid;place-items:center;margin:32px auto 24px;width:116px;aspect-ratio:1;border-radius:50%;background:conic-gradient(from -25.71deg,#ba3548 14.286%,#ff9955 0 28.57%,#ffdc70 0 42.86%,#197653 0 57.14%,#2965b0 0 71.43%,#7544ac 0 85.71%,#ff9ac5 0);box-shadow:0 0 0 3px #fff8e9,0 0 0 6px #d8aa50,0 8px 16px #713f1730;color:#fff8e9;font-size:54px}
 .arrival{animation:appear .42s ease-out}
+.controls{display:flex;justify-content:center;flex-wrap:wrap}
+.controls .music{width:auto;padding-inline:9px;font-size:14px;gap:6px}
+.effects[aria-pressed=false] svg{opacity:.55}
