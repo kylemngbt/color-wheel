@@ -1,18 +1,28 @@
-export const spinMs = 17250
+export const spinMs = 22000
 
-// Coast almost to a stop, creep for a beat, then surge and settle.
-// Keep a small forward velocity across both joins.
+// Three increasingly long almost-stops before the last burst.
+const bursts = [
+  {from: 0, to: 4500, distance: .30},
+  {from: 6000, to: 9500, distance: .21},
+  {from: 11500, to: 14500, distance: .18},
+  {from: 17000, to: spinMs, distance: .29},
+]
+
 function progress(t:number) {
   const ms = t * spinMs
-  const drift = .018*t
-  if (ms <= 8100) return drift + .53*(1-(1-ms/8100)**3)
-  if (ms <= 10500) return drift + .53
-  const u = (ms-10500)/6750
-  return .53 + drift + .452*(1-(1-u)**3*(1+3*u)) + .018*(1-t)*u*u
+  // Reserve 2% of the distance for a slow creep that fades at the landing.
+  const tail = Math.max(0, (ms-17000)/5000)
+  let position = .02*(t + (1-t)*tail*tail)
+  for (const {from,to,distance} of bursts) {
+    if (ms <= from) break
+    const u = Math.min(1, (ms-from)/(to-from))
+    position += distance * (1-(1-u)**3*(1+(from===0 ? 0 : 3*u)))
+  }
+  return position
 }
 
-// Sample the same motion for the disc, counter-rotating labels and sound.
-const positions = Array.from({length:691}, (_,i)=>progress(i/690))
+const samples = spinMs/25
+const positions = Array.from({length:samples+1}, (_,i)=>progress(i/samples))
 export const easing = 'linear('+positions.join(',')+')'
 let audio: AudioContext | undefined
 let output: GainNode | undefined
