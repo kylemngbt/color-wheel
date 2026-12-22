@@ -1,24 +1,31 @@
-export const spinMs = 26400
-
-// Overshoot the destination clockwise, then unwind to exactly one
-// net journey. The last burst starts and ends at zero velocity.
+export const spinMs = 35550
 const reverseAt = 19650
-function progress(t:number) {
-  const ms = t * spinMs
-  if (ms >= reverseAt) {
-    const u = (ms-reverseAt)/(spinMs-reverseAt)
-    return 1 + .83*(1-u)**3*(1+3*u)
+
+// Measure travel in slices so the first two bursts keep the same speed
+// regardless of the final color. Ease the drift to zero at each reversal.
+function progress(ms:number, slices:number) {
+  const burst = (from:number) => {
+    const u = Math.max(0,Math.min(1,(ms-from)/6750))
+    return 1-(1-u)**3*(1+3*u)
   }
-  const first = Math.min(1,ms/8100)
-  const second = Math.max(0,Math.min(1,(ms-10500)/6750))
-  const coast = Math.max(0,(ms-17250)/2400)
-  const drift = .036*(ms-1200*coast**2)/(reverseAt-1200)
-  return .973*(1-(1-first)**3) + .821*(1-(1-second)**3*(1+3*second)) + drift
+  if (ms <= reverseAt) {
+    const first = Math.min(1,ms/8100)
+    const coast = Math.max(0,(ms-17250)/2400)
+    const drift = 2*(ms-1200*coast**2)/(reverseAt-1200)
+    return (58*(1-(1-first)**3) + 49*burst(10500) + drift)/slices
+  }
+  const u = (ms-reverseAt)/(spinMs-reverseAt)
+  const drift = u*u*(3-2*u)
+  return (109 - 49*burst(reverseAt) - drift - (59-slices)*burst(28800))/slices
 }
 
 const samples = spinMs/25
-const positions = Array.from({length:samples+1}, (_,i)=>progress(i/samples))
-export const easing = 'linear('+positions.join(',')+')'
+export function motion(slices:number) {
+  const positions = Array.from({length:samples+1}, (_,i)=>progress(i*25,slices))
+  document.documentElement.style.setProperty('--spin',spinMs+'ms linear('+positions.join(',')+')')
+  return positions
+}
+
 let audio: AudioContext | undefined
 let output: GainNode | undefined
 export let enabled = localStorage.getItem('wheel-effects') !== 'off'
@@ -62,7 +69,7 @@ export function press() {
   } catch { /* Keep the game playable without Web Audio. */ }
 }
 
-export function ratchet(slices:number) {
+export function ratchet(slices:number, positions:number[]) {
   if (!enabled || !audio) return
   // Count slice boundaries in both directions, including repeat crossings.
   for (let j=1; j<positions.length; j++) {
