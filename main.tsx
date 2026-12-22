@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
+import {Music} from './Music'
 import {RotateCw,Check,Share2,UsersRound,ChevronDown} from 'lucide-react'
 import confetti from 'canvas-confetti'
 import {colors,paint,connect,request,demo,reset,type Board} from './party'
@@ -130,4 +131,4 @@ function App(){
  {demo&&<footer>Single-phone demo · <button onClick={()=>confirm('Clear all demo turns?')&&reset()}>Reset</button></footer>}
  </main>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(<><App/><Music/></>)

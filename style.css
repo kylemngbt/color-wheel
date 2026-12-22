@@ -36,3 +36,4 @@ strong{margin-left:auto;text-align:right;overflow-wrap:anywhere}
 .mini{max-width:170px;margin:auto}
 @media(max-height:720px){body{padding-block:8px}main{padding-block:20px 12px}.wheel{margin-block:18px 9px;width:min(100%,38svh)}h1{margin-block:7px}.count{margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.music{background:transparent;color:#fff8e9;min-height:44px;font-size:15px;margin-top:5px}
