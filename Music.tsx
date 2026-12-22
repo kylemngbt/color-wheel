@@ -18,7 +18,10 @@ async function loadTrack(hex: string, signal: AbortSignal) {
   return new Blob([mp3], {type:'audio/mpeg'})
 }
 
-export function Music() {
+export function Music({children}: {children: React.ReactNode}) {
+  const [entered, enter] = useState(false)
+  const [slow, allowSkip] = useState(false)
+  const started = useRef(false)
   const player = useRef<HTMLAudioElement>(null)
   const [state, setState] = useState<'loading'|'playing'|'paused'|'error'>('loading')
   const [retry, reload] = useState(0)
@@ -29,15 +32,11 @@ export function Music() {
     const audio = player.current!
     const abort = new AbortController()
     let url = ''
-    let auto = true
+    const timer = window.setTimeout(() => allowSkip(true), 3000)
     const play = () => audio.play().catch(() => {
       if (!abort.signal.aborted && audio.paused) setState(audio.error ? 'error' : 'paused')
     })
-    const unlock = (e: Event) => {
-      if (auto && audio.paused && url && !(e.target as Element)?.closest?.('.music')) void play()
-    }
-    document.addEventListener('click', unlock, true)
-    audio.onplaying = () => { auto = false; setState('playing') }
+    audio.onplaying = () => setState('playing')
     audio.onpause = () => setState('paused')
     audio.onerror = () => setState('error')
     audio.onended = () => { audio.currentTime = start; void play() }
@@ -48,19 +47,31 @@ export function Music() {
       url = URL.createObjectURL(blob)
       audio.src = url
       audio.currentTime = start
-      void play()
+      if (started.current) void play()
+      else setState('paused')
     }).catch(() => { if (!abort.signal.aborted) setState('error') })
     return () => {
       abort.abort()
-      document.removeEventListener('click', unlock, true)
+      clearTimeout(timer)
       audio.onplaying = audio.onpause = audio.onerror = audio.onended = null
       audio.pause()
       if (url) URL.revokeObjectURL(url)
     }
   }, [secret, retry])
-  if (!secret) return null
   return <>
-    <audio ref={player} preload="auto"/>
+    {secret && <audio ref={player} preload="auto"/>}
+    {!entered && <main className="welcome">
+      <header>✦  Rainbow Exchange Gift  ✦</header>
+      <div aria-hidden="true" className="seal">✦</div>
+      <h1>Spin the wheel?</h1>
+      <button disabled={!!secret && state==='loading' && !slow} onClick={() => {
+        started.current = true
+        if (secret && state==='paused') void player.current!.play().catch(() => setState('paused'))
+        enter(true)
+      }}>Start</button>
+    </main>}
+    <div hidden={!entered} className={entered?'arrival':''}>{children}</div>
+    {entered && secret &&
     <button className="music" disabled={state==='loading'} onClick={() => {
       const audio = player.current!
       if (state==='error') reload(n => n+1)
@@ -69,6 +80,6 @@ export function Music() {
     }}>
       {state==='playing' ? <Volume2/> : <VolumeX/>}
       {{loading:'Loading music…', playing:'Pause music', paused:'Play music', error:'Retry music'}[state]}
-    </button>
+    </button>}
   </>
 }
