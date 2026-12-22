@@ -85,7 +85,7 @@ function App(){
    const data=await request(action,action==='spin'?null:b.turn,name.trim()&&action==='claim'?name.trim():undefined)
    if(action==='spin'&&data.color){
     const target=-colors.indexOf(data.color)*step
-    const distance=7*360+((target-angle)%360+360)%360
+    const distance=15*360+((target-angle)%360+360)%360
     rotate(angle+distance)
     if(!reduced()){
      const before=performance.now()
