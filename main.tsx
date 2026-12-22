@@ -121,7 +121,7 @@ function App(){
  <button disabled={!name.trim()||busy||!left||!!error}>{busy?'Saving…':'Lock in '+mine.color}</button></form>}
  </section>:<>
  <h1>Find your color</h1>
- <p>{mine?'Your color is '+mine.color:name?'Your hold expired. Spin again.':'Spin the wheel, bonak!'}</p>
+ <p>{mine?'Your color is '+mine.color:name?'Your hold expired. Spin again.':'Spin nyo yung wheel, mga bonak'}</p>
  {wheel}
  <div className="count">{count} of 7 claimed</div>
  {mine?<button onClick={()=>show(false)}>Back to your color</button>:<button disabled={disabled} onClick={()=>act('spin')}><RotateCw/>{busy?'Spinning…':free?'Spin the wheel':'Waiting for a friend'}</button>}
