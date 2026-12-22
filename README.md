@@ -1,4 +1,4 @@
-# Holidays Color Wheel
+# Rainbow exchange gift
 
 One shared draw for seven friends. Run Node 22.12+ with pnpm 11, then `pnpm install` and `pnpm dev`. With both environment values absent, the labeled demo uses one browser and local storage only. Use localhost or HTTPS.
 

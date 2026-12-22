@@ -94,7 +94,7 @@ function App(){
   }catch{warn('Couldn’t confirm your turn. Tap to reconnect.')}
   finally{active.current=false;lock(false);if(pending.current){pending.current=false;refresh()}}
  }
- if(!b)return <main><h1>Holidays</h1>{error?<><p>{error}</p><button onClick={()=>location.reload()}>Retry</button></>:<p>Setting up your wheel…</p>}</main>
+ if(!b)return <main><h1>Rainbow exchange gift</h1>{error?<><p>{error}</p><button onClick={()=>location.reload()}>Retry</button></>:<p>Setting up your wheel…</p>}</main>
  const mine=b.slots.find(s=>s.color===b.color),count=b.slots.filter(s=>s.name).length,full=count===7
  const left=Math.max(0,Math.ceil(((mine?.until||0)-time)/1000))
  const free=b.slots.some(s=>!s.name&&!s.until)
@@ -102,12 +102,12 @@ function App(){
  const list=<ul>{b.slots.map((s,i)=><li key={s.color}><i style={{background:paint[i]}}/>{s.color}<strong>{s.name||(s.until?'Held':'Available')}</strong></li>)}</ul>
  const wheel=<Wheel board={b} angle={angle} disabled={disabled} spin={()=>act('spin')}/>
  async function share(){
-  const text='Holidays ♡\n'+b!.slots.map(s=>s.color+' · '+s.name).join('\n')
+  const text='Rainbow exchange gift ♡\n'+b!.slots.map(s=>s.color+' · '+s.name).join('\n')
   try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);copied(true)}}
   catch(e){if((e as Error).name!=='AbortError')window.prompt('Copy the results',text)}
  }
  return <main>
- <header>✦　Holidays　✦</header>
+ <header>✦  Rainbow exchange gift  ✦</header>
  <div role="status">{error&&<button className="link" onClick={refresh}>{error}</button>}</div>
  {full?<><h1>All seven colors are in!</h1>{list}<button onClick={share}><Share2/>{copy?'Copied!':'Share results'}</button><div className="mini">{wheel}</div></>
  :mine&&(!view||!mine.name)?<section key={mine.color}>
